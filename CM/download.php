@@ -1,5 +1,11 @@
 <?php
 include 'config.php';
+session_start();
+
+if (!isset($_SESSION['patient_id'])) {
+    header("Location: login.php");
+    exit;
+}
 
 class DownloadPrescription {
     public $conn;
@@ -11,7 +17,7 @@ class DownloadPrescription {
     }
 
     public function getReport() {
-        $query = "SELECT * FROM patient_report WHERE report_id = $this->report_id";
+        $query = "SELECT * FROM patient_report WHERE report_id = " . (int)$this->report_id . " AND patient_id = " . (int)$_SESSION['patient_id'];
         return $this->conn->query($query)->fetch_assoc();
     }
 
@@ -40,7 +46,7 @@ if (!isset($_GET['id'])) {
     die("Invalid request.");
 }
 
-$report_id = $_GET['id'];
+$report_id = (int)$_GET['id'];
 
 $downloadPrescription = new DownloadPrescription($conn, $report_id);
 $report = $downloadPrescription->getReport();
